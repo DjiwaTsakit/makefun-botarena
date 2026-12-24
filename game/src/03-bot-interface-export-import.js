@@ -66,7 +66,7 @@ export function importDuelLogJson(text) {
 // seeds; 3 league points per duel win, 1 per draw, plus average score.
 export function runLeaderboard(bots, runDuel, baseSeed) {
   const table = new Map(bots.map((bot) => [bot.id, {
-    bot, played: 0, wins: 0, draws: 0, losses: 0, points: 0, scoreFor: 0,
+    bot, played: 0, wins: 0, draws: 0, losses: 0, points: 0, scoreFor: 0, elo: 1500,
   }]));
   const fixtures = [];
   for (let i = 0; i < bots.length; i += 1) {
@@ -89,11 +89,16 @@ export function runLeaderboard(bots, runDuel, baseSeed) {
         } else {
           rowAway.wins += 1; rowHome.losses += 1; rowAway.points += 3;
         }
+        // Sequential Elo (start 1500, K=24) over the same 30 fixtures.
+        const expectedHome = 1 / (1 + 10 ** ((rowAway.elo - rowHome.elo) / 400));
+        const actualHome = log.winner === null ? 0.5 : log.winner === 'A' ? 1 : 0;
+        const delta = 24 * (actualHome - expectedHome);
+        rowHome.elo += delta; rowAway.elo -= delta;
       }
     }
   }
   const rows = [...table.values()]
-    .map((row) => ({ ...row, averageScore: row.scoreFor / row.played }))
+    .map((row) => ({ ...row, averageScore: row.scoreFor / row.played, elo: Math.round(row.elo) }))
     .sort((x, y) => y.points - x.points || y.averageScore - x.averageScore);
   return { rows, fixtures };
 }

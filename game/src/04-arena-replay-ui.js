@@ -154,6 +154,27 @@ function momentumBar(botA, botB, totals) {
     '<div class="momentum-mid" style="text-align:center;margin-top:4px">momentum · share of points</div>';
 }
 
+// Streak + live win probability (score gap vs orders left, logistic).
+function streakLine(log, step, botA, botB, totals) {
+  const entries = allEntries(log).slice(0, step);
+  let streakSide = null; let streak = 0;
+  for (let i = entries.length - 1; i >= 0; i -= 1) {
+    if (!entries[i].winner) break;
+    if (streakSide === null) streakSide = entries[i].winner;
+    if (entries[i].winner !== streakSide) break;
+    streak += 1;
+  }
+  const gap = totals.totalA - totals.totalB;
+  const left = Math.max(60 - step, 1);
+  const probA = Math.round(100 / (1 + Math.exp(-gap / (2.2 * Math.sqrt(left)))));
+  const streakText = streak >= 2
+    ? '🔥 ' + (streakSide === 'A' ? botA.name : botB.name) + ' on a ' + streak + '-order streak · '
+    : '';
+  return '<div class="streak-line">' + streakText + 'win probability: <strong style="color:' + botA.color + '">' +
+    botA.name + ' ' + probA + '%</strong> · <strong style="color:' + botB.color + '">' + botB.name + ' ' +
+    (100 - probA) + '%</strong> · ' + left + ' orders left</div>';
+}
+
 // Bid gauge: where each revealed bid sits between cost and ceiling.
 function bidGauge(entry, botA, botB) {
   if (!entry) return '';
@@ -222,6 +243,7 @@ export function renderLiveDuel(state, botA, botB) {
       botPanel(botB, seatOfB, totals, 'B', entry, log, step) +
     '</div>' +
     momentumBar(botA, botB, totals) +
+    streakLine(log, step, botA, botB, totals) +
     '<p class="verdict">' + verdict + '</p>' +
     timeline(log, step, botA, botB) +
     '<div class="duel-foot">' + scoreChart(log, step, botA, botB) +

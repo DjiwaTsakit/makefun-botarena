@@ -29,6 +29,13 @@ const state = {
   replayPlaying: false,
   logJson: '',
   importStatus: '',
+  sandboxCode: [
+    'if (state.capacityLeft < state.size) return null;',
+    'const margin = state.ceiling - state.cost;',
+    'if (margin < 3) return null;',
+    'return state.cost + Math.ceil(margin / 2);',
+  ].join('\n'),
+  sandboxResult: '',
 };
 
 let playTimer = null;
@@ -178,6 +185,17 @@ function handleAction(action, element) {
       state.replayStep = 1;
       state.screen = 'replay';
       state.importStatus = '';
+    }
+  } else if (action === 'run-sandbox') {
+    state.sandboxCode = document.getElementById('sandbox-code').value;
+    try {
+      const bidFn = new Function('state', state.sandboxCode);
+      const myBot = { id: 'sandbox', name: 'Sandbox', version: '0.1', color: '#7ee081', bid: bidFn };
+      const log = runDuel(myBot, botById('taktik'), 4217);
+      state.sandboxResult = 'Sandbox ' + log.totalA + ' – ' + log.totalB + ' Taktik (seed 4217, hash #' +
+        log.hash + ') — ' + (log.winner === 'A' ? 'your bot wins!' : log.winner === 'B' ? 'Taktik wins, tune and retry.' : 'draw.');
+    } catch (error) {
+      state.sandboxResult = 'Sandbox error: ' + error.message;
     }
   }
   render();

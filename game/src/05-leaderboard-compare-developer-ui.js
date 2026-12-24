@@ -10,7 +10,8 @@ export function renderLeaderboardScreen(leaderboard, baseSeed) {
     '<tr' + (i === 0 ? ' class="champion"' : '') + '><td class="rank">' + (i + 1) + '</td>' +
     '<td class="lb-bot">' + botFace(row.bot, 38) + '<strong>' + row.bot.name + '</strong> <small>v' + row.bot.version + '</small></td>' +
     '<td>' + row.played + '</td><td>' + row.wins + '</td><td>' + row.draws + '</td><td>' + row.losses + '</td>' +
-    '<td class="lb-points">' + row.points + '</td><td>' + row.averageScore.toFixed(1) + '</td></tr>').join('');
+    '<td class="lb-points">' + row.points + '</td><td>' + row.averageScore.toFixed(1) +
+    '</td><td class="lb-elo">' + row.elo + '</td></tr>').join('');
   const fixtures = leaderboard.fixtures.map((f) =>
     '<span class="fixture">' + f.home + ' ' + f.totalHome + '–' + f.totalAway + ' ' + f.away +
     ' <small>seed ' + f.seed + '</small></span>').join('');
@@ -23,7 +24,7 @@ export function renderLeaderboardScreen(leaderboard, baseSeed) {
     'each pair in both seat orders, fixed seeds from ' + baseSeed + '. 3 points per duel win, 1 per draw.</p></div>' +
     '<div class="podium">' + podium + '</div>' +
     '<table class="leaderboard"><thead><tr><th>#</th><th>Bot</th><th>Played</th><th>W</th><th>D</th><th>L</th>' +
-    '<th>League pts</th><th>Avg score</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<th>League pts</th><th>Avg score</th><th>Elo</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<h3 class="fixtures-title">All ' + leaderboard.fixtures.length + ' fixtures (both seat orders)</h3><div class="fixtures">' + fixtures + '</div>';
 }
 
@@ -51,6 +52,10 @@ export function renderCompareScreen(comparison) {
     '<span class="compare-arrow">→</span><span>' + after.name + ' v' + after.version + '<strong>' + comparison.totalAfter + '</strong></span>' +
     '<span class="compare-diff big ' + (comparison.difference >= 0 ? 'up' : 'down') + '">' +
     (comparison.difference >= 0 ? '+' : '') + comparison.difference + ' pts</span></div>' +
+    '<p class="compare-verdict">Verdict: v' + after.version + ' ' +
+    (comparison.difference >= 0 ? 'outscores' : 'trails') + ' v' + before.version + ' by ' +
+    Math.abs(comparison.difference) + ' pts across ' + matches.length +
+    ' identical-seed matches — ' + changedOrders.length + ' of 180 orders changed hands or price.</p>' +
     matchRows +
     '<h3 class="fixtures-title">' + changedOrders.length + ' orders changed between versions (first 5)</h3>' +
     '<table class="changed-table"><thead><tr><th>Match</th><th>Order</th><th>Size/ceiling</th><th>Bid v' +
@@ -84,6 +89,11 @@ export function renderDeveloperScreen(state) {
     '<div class="controls"><button data-action="export-log" class="play-button">⬇ Export current duel</button>' +
     '<button data-action="import-log">⬆ Import as replay</button></div>' +
     (state.importStatus ? '<p class="import-status">' + escapeHtml(state.importStatus) + '</p>' : '') +
+    '<h3>Bot sandbox — test your bot now</h3><p>Paste a <code>bid(state)</code> function body, ' +
+    'run it against Taktik on seed 4217 (both legs, seats swapped), no reload needed.</p>' +
+    '<textarea id="sandbox-code" rows="7">' + escapeHtml(state.sandboxCode || '') + '</textarea>' +
+    '<div class="controls"><button data-action="run-sandbox" class="play-button">▶ Run sandbox duel</button></div>' +
+    (state.sandboxResult ? '<p class="import-status">' + escapeHtml(state.sandboxResult) + '</p>' : '') +
     '</section></div>';
 }
 
