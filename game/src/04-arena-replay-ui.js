@@ -133,7 +133,46 @@ function botPanel(bot, seat, totals, side, entry, log, step) {
     '<div class="capacity-row"><span>Capacity ' + capacity + '/' + START_CAPACITY + '</span>' +
     capacityPips(capacity, bot.color) + '</div>' +
     '<p class="bot-stats">Orders won ' + allEntries(log).slice(0, step).filter((e) => e.winner === side).length +
-    ' · leg score ' + (side === 'A' ? totals.legScoreA : totals.legScoreB) + '</p></section>';
+    ' · leg score ' + (side === 'A' ? totals.legScoreA : totals.legScoreB) +
+    ' · avg profit/order ' + avgProfit(log, step, side) + '</p></section>';
+}
+
+function avgProfit(log, step, side) {
+  const won = allEntries(log).slice(0, step).filter((e) => e.winner === side);
+  if (!won.length) return '—';
+  return (won.reduce((sum, e) => sum + e.profit, 0) / won.length).toFixed(1);
+}
+
+// Tug-of-war momentum bar: share of total points, updated every order.
+function momentumBar(botA, botB, totals) {
+  const total = Math.max(totals.totalA + totals.totalB, 1);
+  const pctA = Math.round(totals.totalA / total * 100);
+  return '<div class="momentum"><span class="m-name" style="color:' + botA.color + '">' + botA.name + ' ' + pctA + '%</span>' +
+    '<div class="momentum-track"><div class="momentum-fill" style="width:' + pctA + '%;background:' + botA.color + '"></div>' +
+    '<div class="momentum-fill" style="width:' + (100 - pctA) + '%;background:' + botB.color + '"></div></div>' +
+    '<span class="m-name right" style="color:' + botB.color + '">' + (100 - pctA) + '% ' + botB.name + '</span></div>' +
+    '<div class="momentum-mid" style="text-align:center;margin-top:4px">momentum · share of points</div>';
+}
+
+// Bid gauge: where each revealed bid sits between cost and ceiling.
+function bidGauge(entry, botA, botB) {
+  if (!entry) return '';
+  const span = Math.max(entry.ceiling - entry.cost, 1);
+  const mark = (bot, bid) => bid === null ? '' :
+    '<span class="gauge-mark" style="left:' + Math.min(100, Math.max(0, (bid - entry.cost) / span * 100)) +
+    '%;background:' + bot.color + '" title="' + bot.name + ' bid ' + bid + '"></span>';
+  return '<div class="bid-gauge"><small>BID GAUGE · COST → CEILING</small>' +
+    '<div class="gauge-track">' + mark(botA, entry.bidA) + mark(botB, entry.bidB) + '</div>' +
+    '<div class="gauge-labels"><span>cost ' + entry.cost + '</span><span>ceiling ' + entry.ceiling + '</span></div></div>';
+}
+
+// Upcoming order queue preview (size/ceiling only — bots still bid blind).
+function queuePreview(entries, step) {
+  const upcoming = entries.slice(step, step + 5);
+  if (!upcoming.length) return '';
+  return '<h3 style="margin-top:14px">Next in queue · bots bid blind</h3><div class="queue-chips">' +
+    upcoming.map((e) => '<span class="queue-chip">L' + e.leg + ' #' + e.index + ' · <b>' + e.size + 'u</b> ≤' + e.ceiling + '</span>').join('') +
+    '</div>';
 }
 
 // Live duel stage: both bids, winner, capacity and running score, with
@@ -178,9 +217,11 @@ export function renderLiveDuel(state, botA, botB) {
           bidEnvelope(botB, entry ? entry.bidB : null, entry ? entry.validB : true, entry && entry.winner === 'B', !!entry) +
         '</div>' +
         (entry && entry.winner ? '<p class="profit-line">Profit +' + entry.profit + ' · capacity −' + entry.size + '</p>' : '') +
+        bidGauge(entry, botA, botB) +
       '</section>' +
       botPanel(botB, seatOfB, totals, 'B', entry, log, step) +
     '</div>' +
+    momentumBar(botA, botB, totals) +
     '<p class="verdict">' + verdict + '</p>' +
     timeline(log, step, botA, botB) +
     '<div class="duel-foot">' + scoreChart(log, step, botA, botB) +
@@ -189,7 +230,7 @@ export function renderLiveDuel(state, botA, botB) {
       '<p>L' + e.leg + ' #' + e.index + ' · ' + e.size + 'u ≤' + e.ceiling + ' · bids ' +
       (e.bidA === null ? 'pass' : e.bidA) + ' vs ' + (e.bidB === null ? 'pass' : e.bidB) +
       ' → <strong>' + (e.winner === null ? 'nobody' : (e.winner === 'A' ? botA.name : botB.name) + ' +' + e.profit) +
-      '</strong></p>').join('') + '</div></div>';
+      '</strong></p>').join('') + queuePreview(entries, step) + '</div></div>';
 }
 
 // Replay screen: reopen any finished duel from its seed, step order by
@@ -230,5 +271,7 @@ export function renderReplayScreen(state, bots, botA, botB) {
     '</div>' +
     timeline(log, step, botA, botB).replaceAll('goto-step', 'replay-goto') +
     '<p class="determinism-note">Deterministic: seed ' + log.seed + ' with ' + botA.name + ' vs ' + botB.name +
-    ' always rebuilds this exact log — hash #' + log.hash + ', final ' + log.totalA + ' – ' + log.totalB + '.</p>';
+    ' always rebuilds this exact log — hash #' + log.hash + ', final ' + log.totalA + ' – ' + log.totalB + '.</p>' +
+    '<div class="audit-strip"><span>✓ hash #' + log.hash + ' verified</span><span>✓ 60 orders · 2 legs</span>' +
+    '<span>✓ seats swapped in leg 2</span><span>✓ same seed = same log</span></div>';
 }

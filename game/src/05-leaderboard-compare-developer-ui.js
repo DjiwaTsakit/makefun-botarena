@@ -14,8 +14,14 @@ export function renderLeaderboardScreen(leaderboard, baseSeed) {
   const fixtures = leaderboard.fixtures.map((f) =>
     '<span class="fixture">' + f.home + ' ' + f.totalHome + '–' + f.totalAway + ' ' + f.away +
     ' <small>seed ' + f.seed + '</small></span>').join('');
+  const podium = [leaderboard.rows[1], leaderboard.rows[0], leaderboard.rows[2]].map((row, i) =>
+    '<section class="podium-card' + (i === 1 ? ' first' : '') + '"><div class="medal">' +
+    ['🥈', '🥇', '🥉'][i] + '</div>' + botFace(row.bot, i === 1 ? 84 : 64) +
+    '<h2>' + row.bot.name + '</h2><p class="p-points">' + row.points + ' pts</p>' +
+    '<p>' + row.wins + 'W · ' + row.draws + 'D · ' + row.losses + 'L · avg ' + row.averageScore.toFixed(1) + '</p></section>').join('');
   return '<div class="screen-head"><h1>🏆 Leaderboard</h1><p>Round-robin of all six built-in bots — ' +
     'each pair in both seat orders, fixed seeds from ' + baseSeed + '. 3 points per duel win, 1 per draw.</p></div>' +
+    '<div class="podium">' + podium + '</div>' +
     '<table class="leaderboard"><thead><tr><th>#</th><th>Bot</th><th>Played</th><th>W</th><th>D</th><th>L</th>' +
     '<th>League pts</th><th>Avg score</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<h3 class="fixtures-title">All ' + leaderboard.fixtures.length + ' fixtures (both seat orders)</h3><div class="fixtures">' + fixtures + '</div>';
