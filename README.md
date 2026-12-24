@@ -30,8 +30,9 @@ of a bot on identical tasks. Static files only, no network, no build step.
 
 1. **Arena** — pre-game dashboard (pick bot A, bot B, seed, speed, sound),
    then the live duel: both bids revealed, winner, capacity pips, running
-   score, momentum tug-of-war bar, bid gauge (cost → ceiling), next-in-queue
-   preview, average profit per order, score chart, 60-order timeline;
+   score, momentum tug-of-war bar, win-streak flame, live win probability,
+   bid gauge (cost → ceiling), next-in-queue preview, average profit per
+   order, score chart, 60-order timeline;
    play, pause, step forward/back.
 2. **Replay** — open any finished duel from its seed and step through every
    order, with a plain-language explanation of why each order was won or
@@ -39,12 +40,14 @@ of a bot on identical tasks. Static files only, no network, no build step.
    hash, 60 orders, seat swap and determinism.
 3. **Leaderboard** — medal podium plus round-robin of all six built-in
    bots, each pair in both seat orders: played, wins, draws, losses, league
-   points (3 per win, 1 per draw) and average score, all 30 fixtures listed.
+   points (3 per win, 1 per draw), average score and sequential Elo
+   (start 1500, K=24), all 30 fixtures listed.
 4. **Compare versions** — Taktik v1.0 vs v2.0 against the same three
-   opponents on the same seeds: score difference per opponent and every
-   order whose bid, winner or profit changed.
-5. **Developer** — the bot interface, an example bot, and JSON export /
-   import of a full duel log (import verifies the log hash).
+   opponents on the same seeds: verdict line, score difference per opponent
+   and every order whose bid, winner or profit changed.
+5. **Developer** — the bot interface, an example bot, a live bot sandbox
+   (paste a `bid(state)` body, duel Taktik on seed 4217 instantly), and
+   JSON export / import of a full duel log (import verifies the log hash).
 
 ## Built-in bots
 
