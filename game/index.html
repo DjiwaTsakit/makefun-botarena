@@ -219,6 +219,37 @@
   .import-status { font-weight: 800; color: var(--amber); }
   .bot-tagline { color: var(--muted); font-weight: 700; margin: 12px 0 0; }
   .bot-stats { color: var(--muted); font-weight: 800; margin: 12px 0 0; }
+  /* Momentum, bid gauge, queue, audit, podium (v2 polish) */
+  .momentum { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-weight: 900; }
+  .momentum .m-name { min-width: 130px; font-size: 17px; }
+  .momentum .m-name.right { text-align: right; }
+  .momentum-track { flex: 1; display: flex; height: 26px; border-radius: 999px; overflow: hidden;
+    border: 2px solid var(--line); background: #232946; }
+  .momentum-fill { height: 100%; transition: width .35s ease; }
+  .momentum-mid { font-size: 13px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .bid-gauge { margin-top: 14px; text-align: left; }
+  .bid-gauge small { letter-spacing: .12em; }
+  .gauge-track { position: relative; height: 14px; border-radius: 999px; margin: 20px 4px 6px;
+    background: linear-gradient(90deg, #d8c9a3, #efe3c2 55%, #b97e10); }
+  .gauge-mark { position: absolute; top: -6px; width: 6px; height: 26px; border-radius: 3px;
+    transform: translateX(-50%); box-shadow: 0 0 0 2px #fff8; }
+  .gauge-labels { display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; color: #6b6285; }
+  .queue-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .queue-chip { background: var(--panel); border: 1.5px dashed var(--line); border-radius: 10px;
+    padding: 5px 10px; font-weight: 800; font-size: 14.5px; }
+  .queue-chip b { color: var(--amber); }
+  .audit-strip { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-top: 14px; }
+  .audit-strip span { background: rgba(126,224,129,.12); border: 1.5px solid rgba(126,224,129,.55);
+    color: var(--green); border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 15px; }
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: end; margin-bottom: 18px; }
+  .podium-card { background: var(--panel); border: 2px solid var(--line); border-radius: 20px;
+    padding: 16px; text-align: center; }
+  .podium-card.first { border-color: var(--amber); background: linear-gradient(170deg, rgba(255,176,46,.20), var(--panel));
+    padding-top: 26px; box-shadow: 0 16px 44px -18px rgba(255,176,46,.65); }
+  .podium-card .medal { font-size: 34px; }
+  .podium-card h2 { font-size: 26px; margin: 4px 0 2px; }
+  .podium-card p { margin: 2px 0; color: var(--muted); font-weight: 800; }
+  .podium-card .p-points { font-size: 38px; font-weight: 900; color: var(--amber); line-height: 1.1; }
   footer { max-width: 1260px; margin: 0 auto; padding: 0 20px 26px; color: var(--muted); font-size: 14px; }
   @media (max-width: 980px) {
     .dashboard, .stage, .replay-stage, .developer-grid, .duel-foot { grid-template-columns: 1fr; }
